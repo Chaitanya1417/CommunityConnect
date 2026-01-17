@@ -1,0 +1,177 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Represents a user's profile in the system.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "The user's unique ID from Firebase Authentication."
+        },
+        "name": {
+          "type": "string",
+          "description": "The user's display name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The user's email address."
+        },
+        "photoURL": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL of the user's profile picture."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the user profile was created."
+        }
+      },
+      "required": ["uid", "name", "email", "createdAt"]
+    },
+    "Need": {
+      "title": "Need",
+      "description": "Represents a request for assistance posted by a user.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the need."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the need."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["food", "blood", "volunteers", "other"],
+          "description": "The category of the need."
+        },
+        "isEmergency": {
+          "type": "boolean",
+          "description": "Indicates if the need is an emergency."
+        },
+        "location": {
+            "type": "object",
+            "properties": {
+                "address": { "type": "string" },
+                "lat": { "type": "number" },
+                "lng": { "type": "number" }
+            },
+            "required": ["address", "lat", "lng"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the need was created."
+        },
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who posted the need."
+        },
+        "author": {
+            "type": "object",
+            "properties": {
+                "id": { "type": "string" },
+                "name": { "type": "string" },
+                "photoURL": { "type": "string", "format": "uri" }
+            },
+            "required": ["id", "name"]
+        }
+      },
+      "required": ["title", "description", "category", "isEmergency", "location", "createdAt", "userId"]
+    },
+    "Chat": {
+      "title": "Chat",
+      "description": "Represents a conversation between users about a specific need.",
+      "type": "object",
+      "properties": {
+        "needId": { "type": "string" },
+        "needTitle": { "type": "string" },
+        "participantIds": {
+            "type": "object",
+            "description": "A map of user IDs who are participants, with keys as UIDs and values as true.",
+            "additionalProperties": { "type": "boolean" }
+        },
+        "participantsInfo": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "photoURL": { "type": "string", "format": "uri" }
+            },
+            "required": ["name"]
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastMessageTimestamp": {
+            "type": "string",
+            "format": "date-time"
+        },
+        "lastMessageText": { "type": "string" }
+      },
+      "required": ["needId", "participantIds", "participantsInfo", "createdAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Represents a single message in a chat.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "senderId": { "type": "string" },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["text", "senderId", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Represents a notification for a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "message": { "type": "string" },
+        "link": { "type": "string" },
+        "isRead": { "type": "boolean" },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "message", "link", "isRead", "createdAt"]
+    }
+  },
+  "auth": {
+    "providers": ["email"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Stores public profiles for all users."
+    },
+    "/needs/{needId}": {
+      "schema": { "$ref": "#/entities/Need" },
+      "description": "Stores all the needs posted by users."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/Chat" },
+      "description": "Stores all chat sessions."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Stores messages for a specific chat."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Stores notifications for users."
+    }
+  }
+}

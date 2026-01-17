@@ -1,0 +1,51 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      // A user can create their own profile document.
+      allow create: if request.auth.uid == userId;
+      
+      // A user can only read or update their own profile.
+      allow read, update: if request.auth.uid == userId;
+      
+      // Deleting user profiles is not allowed.
+      allow delete: if false;
+    }
+
+    match /needs/{needId} {
+      // Anyone can view the list of needs.
+      allow list, get: if true;
+
+      // A logged-in user can create a need, but only if they are the author.
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      
+      // Only the author of a need can update or delete it.
+      allow update, delete: if request.auth != null && resource.data.userId == request.auth.uid;
+    }
+
+    match /chats/{chatId} {
+      // Participants can read/update a chat document.
+      allow read, update: if request.auth.uid in resource.data.participantIds;
+
+      // A user can create a chat if they are one of the participants.
+      allow create: if request.auth.uid in request.resource.data.participantIds;
+
+      // Deleting chats is not allowed.
+      allow delete: if false;
+
+      match /messages/{messageId} {
+         // Participants of the chat can read and write messages.
+        allow read, write: if request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participantIds;
+      }
+    }
+
+    match /notifications/{notificationId} {
+      // Only the recipient can read or update their notification.
+      allow read, update: if request.auth.uid == resource.data.userId;
+      // Any authenticated user can create a notification (the backend function handles who can create what).
+      allow create: if request.auth != null;
+    }
+  }
+}
